@@ -1,0 +1,23 @@
+# SIGMA ルート .htaccess
+# API リライト + SPA フォールバック + 機密ディレクトリ保護
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# 機密ディレクトリへの直接アクセスを拒否
+RewriteRule ^(storage|backend|docs)(/|$) - [F,L]
+
+# API ルーティング
+RewriteRule ^api/v1/(.*)$ api/index.php?path=$1 [L,QSA]
+RewriteRule ^api/v1/?$ api/index.php [L,QSA]
+
+# 既存ファイル・ディレクトリはそのまま配信
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# それ以外は SPA シェルへ
+RewriteRule ^ index.php [L]
+</IfModule>
+
+# PHP を実行させたくない拡張子の誤配信対策は storage/backend 側の .htaccess で実施

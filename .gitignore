@@ -1,0 +1,8 @@
+# データ・秘密情報（デプロイ環境ごとに生成。ただし保護用 .htaccess は管理対象）
+storage/*
+!storage/.htaccess
+
+# OS・エディタ
+Thumbs.db
+.DS_Store
+NUL
