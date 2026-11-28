@@ -151,10 +151,7 @@ final class Validator
     public static function abortIfErrors(array $errors): void
     {
         if ($errors) {
-            Response::json([
-                'ok' => false,
-                'error' => ['code' => 'validation_error', 'message' => '入力内容に誤りがあります', 'fields' => $errors],
-            ], 422);
+            throw new ApiError('validation_error', '入力内容に誤りがあります', 422, $errors);
         }
     }
 }

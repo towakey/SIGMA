@@ -5,17 +5,17 @@
   const V = window.SigmaViews;
 
   const NAV = [
-    { hash: '/', label: 'ダッシュボード', icon: '🏠' },
-    { hash: '/inbox', label: 'Inbox', icon: '📥' },
-    { hash: '/notes', label: 'メモ・ナレッジ', icon: '📝' },
-    { hash: '/journal', label: '日記', icon: '📔' },
-    { hash: '/tasks', label: 'タスク', icon: '✅' },
-    { hash: '/calendar', label: 'カレンダー', icon: '📅' },
-    { hash: '/habits', label: '習慣', icon: '🔁' },
-    { hash: '/contacts', label: '連絡先', icon: '👤' },
-    { hash: '/bookmarks', label: 'ブックマーク', icon: '🔖' },
-    { hash: '/files', label: 'ファイル', icon: '📎' },
-    { hash: '/settings', label: '設定', icon: '⚙️' },
+    { hash: '/', label: 'ダッシュボード', icon: 'home' },
+    { hash: '/inbox', label: 'Inbox', icon: 'inbox' },
+    { hash: '/notes', label: 'メモ・ナレッジ', icon: 'file-text' },
+    { hash: '/journal', label: '日記', icon: 'book-open' },
+    { hash: '/tasks', label: 'タスク', icon: 'check-square' },
+    { hash: '/calendar', label: 'カレンダー', icon: 'calendar' },
+    { hash: '/habits', label: '習慣', icon: 'repeat' },
+    { hash: '/contacts', label: '連絡先', icon: 'user' },
+    { hash: '/bookmarks', label: 'ブックマーク', icon: 'bookmark' },
+    { hash: '/files', label: 'ファイル', icon: 'paperclip' },
+    { hash: '/settings', label: '設定', icon: 'settings' },
   ];
 
   const App = {
@@ -39,7 +39,7 @@
       <login-view v-else-if="!state.authenticated"></login-view>
       <div v-else class="app-shell">
         <header class="topbar">
-          <button type="button" class="menu-btn" @click="state.sidebarOpen = !state.sidebarOpen">☰</button>
+          <button type="button" class="menu-btn" @click="state.sidebarOpen = !state.sidebarOpen"><s-icon name="menu" :size="18"></s-icon></button>
           <span class="topbar-logo" @click="navigate('/')">Σ SIGMA</span>
           <div class="topbar-search">
             <input v-model="searchQ" @keydown.enter="doSearch" placeholder="検索 (Ctrl+K)">
@@ -50,7 +50,7 @@
             <a v-for="n in nav" :key="n.hash" href="javascript:void(0)"
               class="nav-link" :class="{active: isActive(n.hash)}"
               @click="navigate(n.hash)">
-              <span class="nav-icon">{{ n.icon }}</span> {{ n.label }}
+              <span class="nav-icon"><s-icon :name="n.icon" :size="15"></s-icon></span> {{ n.label }}
             </a>
           </nav>
           <div class="sidebar-overlay" v-if="state.sidebarOpen" @click="state.sidebarOpen = false"></div>
@@ -124,5 +124,13 @@
     },
   };
 
-  createApp(App).mount('#app');
+  const app = createApp(App);
+  app.component('s-icon', {
+    props: { name: { type: String, required: true }, size: { type: [Number, String], default: 16 } },
+    computed: {
+      html() { return window.SigmaIcons.svg(this.name, Number(this.size) || 16); },
+    },
+    template: '<span class="s-icon" v-html="html"></span>',
+  });
+  app.mount('#app');
 })();

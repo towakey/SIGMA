@@ -27,9 +27,23 @@ ini_set('display_errors', '0');
 ini_set('log_errors', '1');
 
 set_exception_handler(function (Throwable $e): void {
-    error_log('[SIGMA] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
     if (!headers_sent()) {
-        Response::error('server_error', 'サーバー内部でエラーが発生しました', 500);
+        if ($e instanceof ApiError) {
+            $err = ['code' => $e->errorCode(), 'message' => $e->getMessage()];
+            if ($e->fields() !== null) {
+                $err['fields'] = $e->fields();
+            }
+            http_response_code($e->status());
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode(['ok' => false, 'error' => $err], JSON_UNESCAPED_UNICODE);
+            exit;
+        }
+        error_log('[SIGMA] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
+        http_response_code(500);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'error' => ['code' => 'server_error', 'message' => 'サーバー内部でエラーが発生しました']], JSON_UNESCAPED_UNICODE);
+    } else {
+        error_log('[SIGMA] ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine());
     }
     exit;
 });
@@ -72,6 +86,15 @@ $resolvePath = function (): string {
     return $path === '/' ? '/' : rtrim($path, '/');
 };
 $requestPath = $resolvePath();
+
+// ---- MCP (Streamable HTTP) は専用認証: Bearer APIキー必須・スコープはツールごとに判定 ----
+if ($requestPath === '/mcp') {
+    $mcpKey = Auth::checkApiKey();
+    if ($mcpKey === null) {
+        Response::error('unauthorized', 'MCP には Bearer APIキーが必要です（設定画面で発行できます）', 401);
+    }
+    McpServer::handle($mcpKey);
+}
 
 // ---- 認証解決（/auth/login 以外で必須） ----
 if ($requestPath !== '/auth/login') {

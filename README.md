@@ -23,7 +23,7 @@ SIGMA/
 │   ├── src/Core/        # Router, Database, Auth, Search, 各Repository
 │   ├── src/Controllers/ # REST API コントローラ
 │   ├── migrations/      # SQL スキーマ
-│   └── bin/             # CLI（ユーザー作成・マイグレーション）
+│   └── bin/             # CLI（ユーザー作成・マイグレーション・MCP stdioブリッジ）
 ├── storage/             # SQLite DB・添付ファイル（.htaccess でアクセス拒否）
 ├── docs/                # 仕様書
 └── dev-server.php       # 開発用ビルトインサーバールーター
@@ -66,6 +66,48 @@ SIGMA/
   - `GET /api/v1/sync/changes` — 差分同期
   - `POST /api/v1/sync/import` — 外部記憶の冪等取り込み
   - 設定画面からスコープ付きAPIキーを発行
+
+## MCP（AI エージェント連携）
+
+SIGMA は MCP (Model Context Protocol) Streamable HTTP サーバーを内蔵しており、
+Claude / Devin / ChatGPT 等の AI エージェントから直接メモ・日記・タスク・習慣などを読み書きできます。
+設計は [towakey/ai-memory](https://github.com/towakey/ai-memory) の MCP 実装に準拠しています。
+
+- **エンドポイント**: `POST /api/v1/mcp`（GET は SSE キープアライブ）
+- **認証**: `Authorization: Bearer <APIキー>`（設定画面で発行。`read`/`write` スコープがツールごとに必要）
+- **ツール（13種）**: `sigma_dashboard` `sigma_search` `sigma_list_items` `sigma_get_item` `sigma_list_tags`
+  `sigma_journal_read` `sigma_create_item` `sigma_update_item` `sigma_delete_item` `sigma_capture`
+  `sigma_journal_write` `sigma_task_complete` `sigma_habit_log`
+
+### 接続設定例
+
+Streamable HTTP 対応クライアント（Claude Desktop のリモートMCP等）:
+
+```
+URL: https://<ドメイン>/api/v1/mcp
+ヘッダ: Authorization: Bearer sgm_xxxx
+```
+
+stdio しか対応しないクライアント向けにはブリッジ `backend/bin/mcp-bridge.php` があります。
+クライアントの MCP 設定に以下のように記述します（PHP が必要）:
+
+```json
+{
+  "mcpServers": {
+    "sigma": {
+      "command": "php",
+      "args": ["C:/xampp/htdocs/SIGMA/backend/bin/mcp-bridge.php"],
+      "env": {
+        "SIGMA_MCP_URL": "https://<ドメイン>/api/v1/mcp",
+        "SIGMA_API_KEY": "sgm_xxxx"
+      }
+    }
+  }
+}
+```
+
+接続すると `initialize` レスポンスの `instructions` に AI 向けの使い方指針（種別の意味・ルール）が返るため、
+AI は追加設定なしで SIGMA の構造を理解して操作できます。
 
 ## セキュリティ
 

@@ -139,7 +139,11 @@ html, body {
   color: var(--accent);
   font-weight: 600;
 }
-.nav-icon { width: 22px; text-align: center; }
+.nav-icon { width: 22px; text-align: center; display: inline-flex; justify-content: center; }
+.s-icon { display: inline-flex; vertical-align: -0.15em; line-height: 1; }
+.s-icon svg { display: block; }
+h2 .s-icon, h3 .s-icon { margin-right: 2px; }
+.check-btn .s-icon, .habit-check .s-icon { vertical-align: middle; }
 .sidebar-overlay { display: none; }
 
 .main-pane {

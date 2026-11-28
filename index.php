@@ -39,6 +39,7 @@ window.__SIGMA__ = <?= json_encode($config, JSON_UNESCAPED_SLASHES | JSON_UNESCA
 <script src="<?= htmlspecialchars($base) ?>/assets/js/lib/vue.global.prod.js"></script>
 <script src="<?= htmlspecialchars($base) ?>/assets/js/lib/marked.min.js"></script>
 <script src="<?= htmlspecialchars($base) ?>/assets/js/lib/purify.min.js"></script>
+<script src="<?= htmlspecialchars($base) ?>/assets/js/icons.js"></script>
 <script src="<?= htmlspecialchars($base) ?>/assets/js/api.js"></script>
 <script src="<?= htmlspecialchars($base) ?>/assets/js/util.js"></script>
 <script src="<?= htmlspecialchars($base) ?>/assets/js/components.js"></script>

@@ -183,6 +183,24 @@ AI-Memory の実体・仕様は GitHub リポジトリ共有後に詳細を確�
 - [ ] 同期方向（SIGMA → AI-Memory 一方向 / 双方向）と競合解決ルール（Last-Write-Wins 等）
 - [ ] データ粒度（アイテム単位 / セクションチャンク単位 / 要約・記憶抽出単位）
 
+### 4.4 MCP サーバー（実装済み）
+
+AI エージェントが SIGMA を直接操作するための MCP (Model Context Protocol) Streamable HTTP サーバー。
+[towakey/ai-memory](https://github.com/towakey/ai-memory) の実装方式に準拠。
+
+- **エンドポイント**: `POST /api/v1/mcp`（JSON-RPC 2.0: `initialize` / `ping` / `tools/list` / `tools/call`）。
+  GET は SSE キープアライブ（共有サーバーで長時間占有しないよう約20秒で切断し再接続に任せる）。
+- **認証**: Bearer APIキー必須（セッション不可）。ツールごとに `read` / `write` スコープを検証。
+  Apache の CGI/FastCGI 環境で `Authorization` が落ちる対策として `.htaccess` で環境変数に引き回し、
+  PHP 側は `HTTP_AUTHORIZATION` / `REDIRECT_HTTP_AUTHORIZATION` / `getallheaders()` の順に参照する。
+- **ツール（13種）**: ダッシュボード・全文検索・一覧・詳細・タグ・日記読書き・CRUD・
+  Inboxキャプチャ・タスク完了・習慣記録（`sigma_` プレフィックス）。
+- **instructions**: `initialize` レスポンスに種別体系・Wikiリンク・運用ルールを日本語で同梱し、
+  AI が追加設定なしで構造を理解できるようにする。
+- **監査**: `mcp_sessions` テーブルにクライアント名・バージョン・接続時刻を記録。
+- **stdio ブリッジ**: `backend/bin/mcp-bridge.php` が stdio 専用クライアントからの
+  改行区切り JSON-RPC を HTTP に中継する（環境変数 `SIGMA_MCP_URL` / `SIGMA_API_KEY`）。
+
 ---
 
 ## 5. データベース設計（SQLite 3）
@@ -203,6 +221,7 @@ AI-Memory の実体・仕様は GitHub リポジトリ共有後に詳細を確�
 | `external_mappings` | AI-Memory 等の外部システム ID・ハッシュ対応表 |
 | `sync_events` | 差分同期用変更イベントログ（Outbox 兼用） |
 | `app_settings` | アプリ設定（KVストア） |
+| `mcp_sessions` | MCP クライアント接続の監査ログ |
 
 ### 5.2 主要テーブル DDL 案
 

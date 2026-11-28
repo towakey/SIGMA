@@ -23,6 +23,11 @@ final class MiscController
 
     public static function dashboard(array $params): void
     {
+        Response::ok(self::dashboardData());
+    }
+
+    public static function dashboardData(): array
+    {
         $today = self::localToday();
         [$utcStart, $utcEnd] = self::utcRangeForLocalDate($today);
         $tomorrowLocal = (new DateTimeImmutable($today))->add(new DateInterval('P1D'))->format('Y-m-d');
@@ -73,7 +78,7 @@ final class MiscController
 
         $normalize = fn(array $rows) => array_map(fn($r) => ItemRepository::normalize($r), $rows);
 
-        Response::ok([
+        return [
             'today' => $today,
             'events' => $normalize($events),
             'tasks_due' => $normalize($tasksDue),
@@ -81,7 +86,7 @@ final class MiscController
             'inbox_count' => $inboxCount,
             'pinned' => $normalize($pinned),
             'recent' => $normalize($recent),
-        ]);
+        ];
     }
 
     /** AI-Memory / AIエージェント向けの現在コンテキスト */

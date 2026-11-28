@@ -71,7 +71,7 @@
     template: `
     <div class="item-editor" v-if="form">
       <div class="editor-header">
-        <span class="type-badge">{{ typeIcon(form.type) }} {{ typeLabel(form.type) }}</span>
+        <span class="type-badge"><s-icon :name="typeIcon(form.type)" :size="13"></s-icon> {{ typeLabel(form.type) }}</span>
         <select v-model="form.type" class="type-select" title="種別を変換">
           <option value="inbox">Inbox</option>
           <option value="note">メモ</option>
@@ -81,7 +81,7 @@
           <option value="contact">連絡先</option>
           <option value="bookmark">ブックマーク</option>
         </select>
-        <button type="button" class="icon-btn" :class="{active: form.pinned}" @click="form.pinned = form.pinned ? 0 : 1" title="ピン留め">📌</button>
+        <button type="button" class="icon-btn" :class="{active: form.pinned}" @click="form.pinned = form.pinned ? 0 : 1" title="ピン留め"><s-icon name="pin" :size="15"></s-icon></button>
         <span class="spacer"></span>
         <button type="button" class="btn primary" @click="save" :disabled="saving">{{ saving ? '保存中…' : '保存' }}</button>
       </div>
@@ -179,13 +179,13 @@
         <ul class="link-list">
           <li v-for="l in links" :key="'out-'+l.id">
             <span class="link-dir">→</span>
-            <a href="#" @click.prevent="goItem(l)">{{ typeIcon(l.type) }} {{ l.title || '(無題)' }}</a>
+            <a href="#" @click.prevent="goItem(l)"><s-icon :name="typeIcon(l.type)" :size="13"></s-icon> {{ l.title || '(無題)' }}</a>
             <span v-if="l.deleted_at" class="muted">（削除済み）</span>
             <button type="button" class="tag-remove" @click="removeLink(l.id)">×</button>
           </li>
           <li v-for="l in backlinks" :key="'in-'+l.id">
             <span class="link-dir">←</span>
-            <a href="#" @click.prevent="goItem(l)">{{ typeIcon(l.type) }} {{ l.title || '(無題)' }}</a>
+            <a href="#" @click.prevent="goItem(l)"><s-icon :name="typeIcon(l.type)" :size="13"></s-icon> {{ l.title || '(無題)' }}</a>
             <span class="muted">（被リンク）</span>
           </li>
           <li v-if="!links.length && !backlinks.length" class="muted">リンクはありません。本文で [[タイトル]] と書くと自動で作成されます。</li>
@@ -201,7 +201,7 @@
         <ul class="attach-list">
           <li v-for="att in attachments" :key="att.id">
             <img v-if="att.mime_type.startsWith('image/')" :src="attUrl(att.id)" class="attach-thumb" @click="window.open(attUrl(att.id),'_blank')">
-            <span v-else class="attach-icon">📎</span>
+            <span v-else class="attach-icon"><s-icon name="paperclip" :size="20"></s-icon></span>
             <a :href="attUrl(att.id, true)" target="_blank" rel="noopener">{{ att.original_name }}</a>
             <span class="muted">{{ fmtSize(att.size_bytes) }}</span>
             <button type="button" class="tag-remove" @click="removeAttachment(att)" title="削除">×</button>

@@ -40,32 +40,40 @@ final class Database
 
     private static function migrate(): void
     {
-        $schemaFile = SIGMA_ROOT . DIRECTORY_SEPARATOR . 'backend' . DIRECTORY_SEPARATOR . 'migrations' . DIRECTORY_SEPARATOR . '001_initial_schema.sql';
-        if (!is_file($schemaFile)) {
-            throw new RuntimeException('Schema file not found: ' . $schemaFile);
+        $dir = SIGMA_ROOT . DIRECTORY_SEPARATOR . 'backend' . DIRECTORY_SEPARATOR . 'migrations';
+        $files = glob($dir . DIRECTORY_SEPARATOR . '*.sql') ?: [];
+        sort($files);
+        if (!$files) {
+            throw new RuntimeException('No migration files found in ' . $dir);
         }
         $pdo = self::$pdo;
-        $version = 0;
-        try {
-            $version = (int) $pdo->query('SELECT MAX(version) FROM schema_migrations')->fetchColumn();
-        } catch (Throwable $e) {
-            // schema_migrations が無い = 初回
-        }
-        if ($version >= 1) {
-            return;
-        }
-        $sql = file_get_contents($schemaFile);
-        if ($sql === false) {
-            throw new RuntimeException('Failed to read schema file');
-        }
-        $pdo->beginTransaction();
-        try {
-            $pdo->exec($sql);
-            $pdo->exec('INSERT INTO schema_migrations (version, applied_at) VALUES (1, datetime(\'now\'))');
-            $pdo->commit();
-        } catch (Throwable $e) {
-            $pdo->rollBack();
-            throw new RuntimeException('Migration failed: ' . $e->getMessage(), 0, $e);
+        foreach ($files as $file) {
+            if (!preg_match('/^(\d+)_/', basename($file), $m)) {
+                continue;
+            }
+            $version = (int) $m[1];
+            $applied = 0;
+            try {
+                $applied = (int) $pdo->query('SELECT COALESCE(MAX(version), 0) FROM schema_migrations')->fetchColumn();
+            } catch (Throwable $e) {
+                // schema_migrations が無い = 初回
+            }
+            if ($applied >= $version) {
+                continue;
+            }
+            $sql = file_get_contents($file);
+            if ($sql === false) {
+                throw new RuntimeException('Failed to read migration: ' . $file);
+            }
+            $pdo->beginTransaction();
+            try {
+                $pdo->exec($sql);
+                $pdo->exec("INSERT INTO schema_migrations (version, applied_at) VALUES ($version, datetime('now'))");
+                $pdo->commit();
+            } catch (Throwable $e) {
+                $pdo->rollBack();
+                throw new RuntimeException('Migration ' . $version . ' failed: ' . $e->getMessage(), 0, $e);
+            }
         }
     }
 

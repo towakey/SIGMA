@@ -32,9 +32,10 @@ final class Response
         self::json(['ok' => true, 'data' => $data], 201);
     }
 
+    /** エラーレスポンス用の例外を投げる（終了しない。ハンドラがJSON化する） */
     public static function error(string $code, string $message, int $status = 400): void
     {
-        self::json(['ok' => false, 'error' => ['code' => $code, 'message' => $message]], $status);
+        throw new ApiError($code, $message, $status);
     }
 
     /** 任意コンテンツ（ファイルダウンロード等）を出力して終了する */

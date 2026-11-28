@@ -9,7 +9,7 @@ final class ItemController
         return AuthController::input();
     }
 
-    private static function itemFields(): array
+    public static function itemFields(): array
     {
         return [
             'type' => ['type' => 'enum', 'values' => ItemRepository::TYPES],
@@ -88,7 +88,7 @@ final class ItemController
             }
         }
         if (array_key_exists('url', $values) && $values['url'] !== null && !preg_match('#^https?://#i', (string) $values['url'])) {
-            Response::json(['ok' => false, 'error' => ['code' => 'validation_error', 'message' => '入力内容に誤りがあります', 'fields' => ['url' => 'http(s):// で始まるURLを指定してください']]], 422);
+            throw new ApiError('validation_error', '入力内容に誤りがあります', 422, ['url' => 'http(s):// で始まるURLを指定してください']);
         }
 
         $item = ItemRepository::update($id, $values);

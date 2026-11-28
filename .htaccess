@@ -4,6 +4,9 @@
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
+# CGI/FastCGI 環境で Authorization ヘッダが落ちる対策（ai-memory と同じ方式）
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 # 機密ディレクトリへの直接アクセスを拒否
 RewriteRule ^(storage|backend|docs)(/|$) - [F,L]
 

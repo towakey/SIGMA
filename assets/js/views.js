@@ -4,10 +4,6 @@
   const A = window.SigmaApp;
   const ItemEditor = window.SigmaComponents.ItemEditor;
 
-  function itemTypeBadge(item) {
-    return A.typeIcon(item.type) + ' ' + A.typeLabel(item.type);
-  }
-
   // ---- ログイン ----
   const LoginView = {
     template: `
@@ -61,7 +57,7 @@
         <div v-if="!data" class="loading">読み込み中…</div>
         <div v-else class="dash-grid">
           <section class="card">
-            <h3>📅 今日の予定</h3>
+            <h3><s-icon name="calendar" :size="15"></s-icon> 今日の予定</h3>
             <ul class="item-list">
               <li v-for="ev in data.events" :key="ev.id" @click="openItem(ev)" class="clickable">
                 <span class="time">{{ fmtTime(ev.start_at) }}</span> {{ ev.title || '(無題)' }}
@@ -70,10 +66,10 @@
             </ul>
           </section>
           <section class="card">
-            <h3>✅ 期限の近いタスク</h3>
+            <h3><s-icon name="check-square" :size="15"></s-icon> 期限の近いタスク</h3>
             <ul class="item-list">
               <li v-for="t in data.tasks_due" :key="t.id" class="task-row">
-                <button type="button" class="check-btn" @click.stop="completeTask(t)">○</button>
+                <button type="button" class="check-btn" @click.stop="completeTask(t)"><s-icon name="circle" :size="17"></s-icon></button>
                 <span @click="openItem(t)" class="clickable grow" :class="{overdue: isOverdue(t)}">
                   {{ t.title || '(無題)' }} <span class="muted small">{{ fmtDateTime(t.due_at) }}</span>
                 </span>
@@ -82,11 +78,11 @@
             </ul>
           </section>
           <section class="card">
-            <h3>🔁 今日の習慣</h3>
+            <h3><s-icon name="repeat" :size="15"></s-icon> 今日の習慣</h3>
             <ul class="item-list">
               <li v-for="h in data.habits" :key="h.id" class="habit-row">
                 <button type="button" class="habit-check" :class="{done: isHabitDone(h)}" @click.stop="toggleHabit(h)">
-                  {{ isHabitDone(h) ? '✓' : '○' }}
+                  <s-icon :name="isHabitDone(h) ? 'check-circle' : 'circle'" :size="17"></s-icon>
                 </button>
                 <span @click="openItem(h)" class="clickable grow">{{ h.title }}</span>
                 <span class="muted small">{{ h.today_log ? h.today_log.value : 0 }}/{{ h.target_value }}</span>
@@ -95,24 +91,24 @@
             </ul>
           </section>
           <section class="card">
-            <h3>📥 Inbox <span class="badge">{{ data.inbox_count }}</span></h3>
+            <h3><s-icon name="inbox" :size="15"></s-icon> Inbox <span class="badge">{{ data.inbox_count }}</span></h3>
             <p class="muted">未整理のアイテムがあります</p>
             <button type="button" class="btn small" @click="navigate('/inbox')">整理する</button>
           </section>
           <section class="card">
-            <h3>📌 ピン留め</h3>
+            <h3><s-icon name="pin" :size="15"></s-icon> ピン留め</h3>
             <ul class="item-list">
               <li v-for="p in data.pinned" :key="p.id" @click="openItem(p)" class="clickable">
-                {{ typeIcon(p.type) }} {{ p.title || '(無題)' }}
+                <s-icon :name="typeIcon(p.type)" :size="13"></s-icon> {{ p.title || '(無題)' }}
               </li>
               <li v-if="!data.pinned.length" class="muted">ピン留めはありません</li>
             </ul>
           </section>
           <section class="card">
-            <h3>🕘 最近の更新</h3>
+            <h3><s-icon name="clock" :size="15"></s-icon> 最近の更新</h3>
             <ul class="item-list">
               <li v-for="r in data.recent" :key="r.id" @click="openItem(r)" class="clickable">
-                {{ typeIcon(r.type) }} {{ r.title || '(無題)' }} <span class="muted small">{{ fmtDateTime(r.updated_at) }}</span>
+                <s-icon :name="typeIcon(r.type)" :size="13"></s-icon> {{ r.title || '(無題)' }} <span class="muted small">{{ fmtDateTime(r.updated_at) }}</span>
               </li>
             </ul>
           </section>
@@ -178,7 +174,7 @@
     components: { 'item-editor': ItemEditor },
     template: `
       <div class="view">
-        <h2>📥 Inbox <span class="badge">{{ items.length }}</span></h2>
+        <h2><s-icon name="inbox" :size="19"></s-icon> Inbox <span class="badge">{{ items.length }}</span></h2>
         <div class="split">
           <div class="list-pane">
             <form class="quick-capture" @submit.prevent="capture">
@@ -190,7 +186,7 @@
                 {{ item.title || '(無題)' }}
                 <span class="muted small">{{ fmtDateTime(item.created_at) }}</span>
               </li>
-              <li v-if="!items.length" class="muted">Inbox は空です 🎉</li>
+              <li v-if="!items.length" class="muted"><s-icon name="check-circle" :size="14"></s-icon> Inbox は空です</li>
             </ul>
           </div>
           <div class="editor-pane" v-if="selectedId">
@@ -234,7 +230,7 @@
       template: `
         <div class="view">
           <div class="view-header">
-            <h2>{{ icon }} {{ title }} <span class="badge">{{ items.length }}</span></h2>
+            <h2><s-icon :name="icon" :size="19"></s-icon> {{ title }} <span class="badge">{{ items.length }}</span></h2>
             <button type="button" class="btn primary" @click="createNew">＋ 新規</button>
           </div>
           <div class="search-row" v-if="searchable">
@@ -244,7 +240,7 @@
             <div class="list-pane">
               <ul class="item-list">
                 <li v-for="item in items" :key="item.id" @click="select(item)" :class="{active: selectedId===item.id}" class="clickable">
-                  <span v-if="item.pinned">📌</span> {{ item.title || '(無題)' }}
+                  <span v-if="item.pinned"><s-icon name="pin" :size="13"></s-icon></span> {{ item.title || '(無題)' }}
                   <div class="item-sub">
                     <span v-for="t in item.tags" :key="t.name" class="tag-mini">{{ t.name }}</span>
                     <span class="muted small">{{ subLabel(item) }}</span>
@@ -313,9 +309,9 @@
     };
   }
 
-  const NotesView = makeListView({ type: 'note', title: 'メモ・ナレッジ', icon: '📝', route: '/notes' });
-  const ContactsView = makeListView({ type: 'contact', title: '連絡先', icon: '👤', route: '/contacts', sort: 'title' });
-  const BookmarksView = makeListView({ type: 'bookmark', title: 'ブックマーク', icon: '🔖', route: '/bookmarks' });
+  const NotesView = makeListView({ type: 'note', title: 'メモ・ナレッジ', icon: 'file-text', route: '/notes' });
+  const ContactsView = makeListView({ type: 'contact', title: '連絡先', icon: 'user', route: '/contacts', sort: 'title' });
+  const BookmarksView = makeListView({ type: 'bookmark', title: 'ブックマーク', icon: 'bookmark', route: '/bookmarks' });
 
   // ---- 日記 ----
   const JournalView = {
@@ -323,7 +319,7 @@
     template: `
       <div class="view">
         <div class="view-header">
-          <h2>📔 日記</h2>
+          <h2><s-icon name="book-open" :size="19"></s-icon> 日記</h2>
           <input type="date" v-model="date" @change="load" class="date-input">
         </div>
         <div class="split">
@@ -468,7 +464,7 @@
     template: `
       <div class="view">
         <div class="view-header">
-          <h2>✅ タスク</h2>
+          <h2><s-icon name="check-square" :size="19"></s-icon> タスク</h2>
           <button type="button" class="btn primary" @click="createNew">＋ 新規</button>
         </div>
         <div class="filter-tabs">
@@ -577,7 +573,7 @@
     template: `
       <div class="view">
         <div class="view-header">
-          <h2>📅 カレンダー</h2>
+          <h2><s-icon name="calendar" :size="19"></s-icon> カレンダー</h2>
           <button type="button" class="btn primary" @click="createNew">＋ 予定を追加</button>
         </div>
         <div class="split">
@@ -703,7 +699,7 @@
     template: `
       <div class="view">
         <div class="view-header">
-          <h2>🔁 習慣</h2>
+          <h2><s-icon name="repeat" :size="19"></s-icon> 習慣</h2>
           <button type="button" class="btn primary" @click="createNew">＋ 新規</button>
         </div>
         <div class="split">
@@ -711,12 +707,12 @@
             <ul class="item-list">
               <li v-for="h in items" :key="h.id" class="habit-row" :class="{active: selectedId===h.id}">
                 <button type="button" class="habit-check" :class="{done: h.doneToday}" @click.stop="toggle(h)">
-                  {{ h.doneToday ? '✓' : '○' }}
+                  <s-icon :name="h.doneToday ? 'check-circle' : 'circle'" :size="17"></s-icon>
                 </button>
                 <span @click="select(h)" class="clickable grow">
                   {{ h.title }}
                   <div class="item-sub">
-                    <span class="streak" v-if="h.stats && h.stats.streak > 0">🔥 {{ h.stats.streak }}日連続</span>
+                    <span class="streak" v-if="h.stats && h.stats.streak > 0"><s-icon name="flame" :size="13"></s-icon> {{ h.stats.streak }}日連続</span>
                     <span class="muted small" v-if="h.stats && h.stats.rate_30d !== null">30日達成率 {{ h.stats.rate_30d }}%</span>
                   </div>
                 </span>
@@ -799,7 +795,7 @@
     template: `
       <div class="view">
         <div class="view-header">
-          <h2>📎 ファイル</h2>
+          <h2><s-icon name="paperclip" :size="19"></s-icon> ファイル</h2>
           <label class="btn primary file-btn">アップロード
             <input type="file" hidden @change="upload">
           </label>
@@ -811,7 +807,7 @@
         <div class="file-grid">
           <div v-for="f in items" :key="f.id" class="file-card">
             <img v-if="f.mime_type.startsWith('image/')" :src="attUrl(f.id)" class="file-thumb" @click="window.open(attUrl(f.id),'_blank')">
-            <div v-else class="file-icon">📄</div>
+            <div v-else class="file-icon"><s-icon name="file" :size="40"></s-icon></div>
             <div class="file-name" :title="f.original_name">{{ f.original_name }}</div>
             <div class="muted small">{{ fmtSize(f.size_bytes) }} ・ {{ fmtDateTime(f.created_at) }}</div>
             <div class="muted small" v-if="f.items && f.items.length">
@@ -875,14 +871,14 @@
   const SearchView = {
     template: `
       <div class="view">
-        <h2>🔍 検索</h2>
+        <h2><s-icon name="search" :size="19"></s-icon> 検索</h2>
         <div class="search-row">
           <input v-model="q" @keydown.enter="search" placeholder="全文検索（日本語OK）" class="search-input">
           <button type="button" class="btn primary" @click="search">検索</button>
         </div>
         <ul class="item-list" v-if="searched">
           <li v-for="item in results" :key="item.id" @click="openItem(item)" class="clickable">
-            {{ typeIcon(item.type) }} <strong>{{ item.title || '(無題)' }}</strong>
+            <s-icon :name="typeIcon(item.type)" :size="13"></s-icon> <strong>{{ item.title || '(無題)' }}</strong>
             <div class="muted small">{{ item.snippet }}</div>
           </li>
           <li v-if="!results.length" class="muted">見つかりませんでした</li>
@@ -917,7 +913,7 @@
   const SettingsView = {
     template: `
       <div class="view settings">
-        <h2>⚙️ 設定</h2>
+        <h2><s-icon name="settings" :size="19"></s-icon> 設定</h2>
 
         <section class="card">
           <h3>パスワード変更</h3>
@@ -942,7 +938,7 @@
             <button type="submit" class="btn">発行</button>
           </form>
           <div v-if="newKeyToken" class="key-token-box">
-            <p class="warn">⚠️ このキーは今だけ表示されます。安全な場所にコピーしてください:</p>
+            <p class="warn"><s-icon name="alert-triangle" :size="14"></s-icon> このキーは今だけ表示されます。安全な場所にコピーしてください:</p>
             <code class="key-token">{{ newKeyToken }}</code>
             <button type="button" class="btn small" @click="copyToken">コピー</button>
           </div>

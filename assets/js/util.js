@@ -45,12 +45,12 @@
     event: '予定', habit: '習慣', contact: '連絡先', bookmark: 'ブックマーク',
   };
   const TYPE_ICONS = {
-    inbox: '📥', note: '📝', journal: '📔', task: '✅',
-    event: '📅', habit: '🔁', contact: '👤', bookmark: '🔖',
+    inbox: 'inbox', note: 'file-text', journal: 'book-open', task: 'check-square',
+    event: 'calendar', habit: 'repeat', contact: 'user', bookmark: 'bookmark',
   };
 
   function typeLabel(type) { return TYPE_LABELS[type] || type; }
-  function typeIcon(type) { return TYPE_ICONS[type] || '📄'; }
+  function typeIcon(type) { return TYPE_ICONS[type] || 'file'; }
 
   function esc(str) {
     return String(str == null ? '' : str)

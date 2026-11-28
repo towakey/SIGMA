@@ -108,7 +108,15 @@ final class Auth
     /** Bearer APIキーを検証し、キー情報を返す。無効なら null。 */
     public static function checkApiKey(): ?array
     {
-        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+        if ($header === '' && function_exists('getallheaders')) {
+            foreach ((array) getallheaders() as $name => $value) {
+                if (strtolower((string) $name) === 'authorization') {
+                    $header = (string) $value;
+                    break;
+                }
+            }
+        }
         if (!preg_match('/^Bearer\s+(.+)$/i', $header, $m)) {
             return null;
         }
