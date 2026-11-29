@@ -10,6 +10,17 @@ if (!defined('SIGMA_ROOT')) {
 
 $storagePath = getenv('SIGMA_STORAGE_PATH');
 if (!$storagePath) {
+    // 本番固有の上書き（Git管理外）。backend/config.local.php に
+    // <?php return ['storage_path' => '/path/to/storage']; と書く
+    $local = SIGMA_ROOT . DIRECTORY_SEPARATOR . 'backend' . DIRECTORY_SEPARATOR . 'config.local.php';
+    if (is_file($local)) {
+        $override = require $local;
+        if (is_array($override) && !empty($override['storage_path'])) {
+            $storagePath = (string) $override['storage_path'];
+        }
+    }
+}
+if (!$storagePath) {
     $storagePath = SIGMA_ROOT . DIRECTORY_SEPARATOR . 'storage';
 }
 

@@ -6,3 +6,4 @@ storage/*
 Thumbs.db
 .DS_Store
 NUL
+backend/config.local.php
