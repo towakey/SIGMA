@@ -74,7 +74,11 @@ Claude / Devin / ChatGPT 等の AI エージェントから直接メモ・日記
 設計は [towakey/ai-memory](https://github.com/towakey/ai-memory) の MCP 実装に準拠しています。
 
 - **エンドポイント**: `POST /api/v1/mcp`（GET は SSE キープアライブ）
-- **認証**: `Authorization: Bearer <APIキー>`（設定画面で発行。`read`/`write` スコープがツールごとに必要）
+- **認証**: 2方式対応
+  - **OAuth 2.0**（Authorization Code + PKCE + RFC7591 動的クライアント登録）: ChatGPT / Gemini / Claude / Muse 等の標準クライアント向け。`/oauth/authorize` `/oauth/token` `/oauth/register`、メタデータは `/.well-known/oauth-authorization-server` `/.well-known/oauth-protected-resource`。同意画面で SIGMA のユーザー名+パスワードを入力して許可する
+  - **Bearer APIキー**: `Authorization: Bearer <APIキー>`（設定画面で発行。`read`/`write` スコープがツールごとに必要）。Devin や CLI 向け
+- **接続手順**: 設定画面の「MCP 接続ガイド」に ChatGPT / Gemini / Claude / Muse / Devin それぞれの手順と入力値を表示
+- **サブディレクトリ設置時の注意**: `https://ドメイン/sigma/` のようにパス付きで設置する場合、RFC8414 準拠クライアントの自動検出にはドメイン直下の `/.well-known/oauth-authorization-server/sigma` が必要。`deploy/well-known/` の2ファイルをドメイン直下の `.well-known/` に配置すること（ai-memory と共存する振り分け版）
 - **ツール（13種）**: `sigma_dashboard` `sigma_search` `sigma_list_items` `sigma_get_item` `sigma_list_tags`
   `sigma_journal_read` `sigma_create_item` `sigma_update_item` `sigma_delete_item` `sigma_capture`
   `sigma_journal_write` `sigma_task_complete` `sigma_habit_log`

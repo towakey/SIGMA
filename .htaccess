@@ -14,6 +14,12 @@ RewriteRule ^(storage|backend|docs)(/|$) - [F,L]
 RewriteRule ^api/v1/(.*)$ api/index.php?path=$1 [L,QSA]
 RewriteRule ^api/v1/?$ api/index.php [L,QSA]
 
+# OAuth エンドポイント（MCP クライアント用）
+RewriteRule ^oauth/(authorize|token|register)/?$ api/index.php?path=/oauth/$1 [L,QSA]
+
+# .well-known メタデータ（パス接尾辞は無視してよい）
+RewriteRule ^\.well-known/(oauth-authorization-server|oauth-protected-resource|openid-configuration)(/.*)?$ api/index.php?path=/well-known/$1 [L,QSA]
+
 # 既存ファイル・ディレクトリはそのまま配信
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d

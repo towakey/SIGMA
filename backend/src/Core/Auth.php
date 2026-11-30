@@ -126,11 +126,16 @@ final class Auth
         }
         $hash = hash('sha256', $token);
         $key = Database::one('SELECT * FROM api_keys WHERE key_hash = ? AND revoked_at IS NULL', [$hash]);
-        if (!$key) {
-            return null;
+        if ($key) {
+            Database::query('UPDATE api_keys SET last_used_at = ? WHERE id = ?', [Util::now(), $key['id']]);
+            return $key;
         }
-        Database::query('UPDATE api_keys SET last_used_at = ? WHERE id = ?', [Util::now(), $key['id']]);
-        return $key;
+        // OAuth (MCP) 発行トークンも Bearer として有効。read/write/sync 全スコープ扱い
+        $oauth = Database::one('SELECT client_id FROM oauth_tokens WHERE token = ?', [$hash]);
+        if ($oauth) {
+            return ['id' => 0, 'name' => 'oauth:' . substr((string) $oauth['client_id'], 0, 8), 'scopes' => 'read,write,sync'];
+        }
+        return null;
     }
 
     public static function apiKeyHasScope(array $key, string $scope): bool

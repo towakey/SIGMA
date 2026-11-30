@@ -955,6 +955,36 @@
         </section>
 
         <section class="card">
+          <h3><s-icon name="link" :size="15"></s-icon> MCP 接続ガイド（AI から SIGMA を操作）</h3>
+          <p class="muted small">
+            AI エージェントに SIGMA を読み書きさせる MCP サーバーの接続設定です。
+            <strong>ChatGPT / Gemini / Claude / Muse は OAuth 方式</strong>（APIキー不要・ブラウザで許可）、
+            <strong>Devin / CLI は Bearer キー方式</strong>（上のAPIキーを使用）で接続します。
+          </p>
+          <div class="mcp-url-row">
+            <span class="muted small">MCP サーバーURL:</span>
+            <code class="key-token">{{ mcpUrl }}</code>
+            <button type="button" class="btn small" @click="copyText(mcpUrl)">コピー</button>
+          </div>
+          <div class="mcp-tabs">
+            <button v-for="svc in mcpServices" :key="svc.id" type="button"
+              class="mcp-tab" :class="{active: mcpTab === svc.id}" @click="mcpTab = svc.id">{{ svc.label }}</button>
+          </div>
+          <div v-for="svc in mcpServices" :key="'pane-'+svc.id" v-show="mcpTab === svc.id" class="mcp-pane">
+            <ol class="mcp-steps">
+              <li v-for="(step, i) in svc.steps" :key="i">
+                <span v-html="step"></span>
+              </li>
+            </ol>
+            <div v-if="svc.note" class="info-msg small" v-html="svc.note"></div>
+            <div v-if="svc.config" class="copy-block">
+              <pre>{{ svc.config() }}</pre>
+              <button type="button" class="btn small" @click="copyText(svc.config())">コピー</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
           <h3>AI-Memory 連携</h3>
           <p class="muted small">
             連携基盤のエンドポイント: <code>GET /api/v1/ai/context</code>（現在のコンテキスト）、
@@ -986,6 +1016,91 @@
       const user = computed(() => A.state.user);
 
       const exportUrl = computed(() => SigmaApi.url('/export/json'));
+
+      // ---- MCP 接続ガイド ----
+      const mcpTab = ref('chatgpt');
+      const mcpUrl = (typeof window.__SIGMA__ !== 'undefined')
+        ? location.origin + window.__SIGMA__.apiBase + '/mcp'
+        : location.origin + '/api/v1/mcp';
+      const oauthBase = mcpUrl.replace(/\/api\/v1\/mcp$/, '');
+      const KEY_HINT = 'sgm_（上で発行したAPIキー）';
+      function stdioConfig() {
+        return JSON.stringify({
+          mcpServers: {
+            sigma: {
+              command: 'php',
+              args: ['C:/xampp/htdocs/SIGMA/backend/bin/mcp-bridge.php'],
+              env: { SIGMA_MCP_URL: mcpUrl, SIGMA_API_KEY: KEY_HINT },
+            },
+          },
+        }, null, 2);
+      }
+      function devinConfig() {
+        return JSON.stringify({
+          mcpServers: {
+            sigma: {
+              type: 'http',
+              url: mcpUrl,
+              headers: { Authorization: 'Bearer ' + KEY_HINT },
+            },
+          },
+        }, null, 2);
+      }
+      const mcpServices = [
+        {
+          id: 'chatgpt', label: 'ChatGPT',
+          steps: [
+            'ChatGPT の <b>設定 → プラグイン（アプリ）</b>を開き、<b>カスタム MCP サーバーを追加</b>を選びます（開発者モード・有料プランが必要な場合があります）。',
+            '接続タイプは<b>サーバーURL</b>を選び、URL に上の <b>MCP サーバーURL</b> を貼り付けます。',
+            '認証は <b>OAuth</b> を選びます。エンドポイント・クライアント登録はサーバーから<b>自動検出</b>されるため、詳細設定は空のままで問題ありません。',
+            '作成時に SIGMA の許可画面がブラウザで開くので、<b>SIGMA のユーザー名とパスワード</b>を入力して許可します。',
+          ],
+          note: '手動で入力する場合の値: 認可URL <code>' + oauthBase + '/oauth/authorize</code> ／ トークンURL <code>' + oauthBase + '/oauth/token</code> ／ 登録URL <code>' + oauthBase + '/oauth/register</code>。クライアントID・シークレットは動的登録されるので不要です。',
+        },
+        {
+          id: 'gemini', label: 'Gemini',
+          steps: [
+            '<b>gemini.google.com</b> を開き、<b>設定 → 接続済みアプリ（Connected Apps）</b>を開きます。',
+            '<b>カスタムアプリ → カスタムアプリを追加</b>を選び、上の <b>MCP サーバーURL</b> を貼り付けます。',
+            '次へ進むとサインイン画面（SIGMA の許可画面）が開くので、<b>SIGMA のユーザー名とパスワード</b>で許可します。',
+            'チャットで <b>@</b> を入力し sigma を選んで使います。',
+          ],
+          note: '要件: 個人Googleアカウント・18歳以上・米国・アクティビティ保存オン・英語UI（Google側の制限）。Gemini CLI なら Bearer キーでも接続できます: <code>gemini mcp add --transport http --scope user --header "Authorization: Bearer キー" sigma ' + mcpUrl + '</code>',
+        },
+        {
+          id: 'claude', label: 'Claude',
+          steps: [
+            '<b>claude.ai → Settings → Connectors</b>（またはデスクトップアプリのコネクタ設定）で <b>Add custom connector</b> を選びます。',
+            'URL に上の <b>MCP サーバーURL</b> を入力し、OAuth でサインインします（SIGMA の許可画面が開きます）。',
+            'デスクトップアプリで stdio 接続したい場合は、下の設定 JSON を <code>claude_desktop_config.json</code> に書きます（PHP が必要）。',
+          ],
+          note: 'stdio ブリッジ方式では Bearer キー（上のAPIキー欄で発行）が必要です。',
+          config: stdioConfig,
+        },
+        {
+          id: 'muse', label: 'Muse',
+          steps: [
+            'Muse の <b>Settings → Connectors</b> で <b>Add custom connector</b> を選び、上の <b>MCP サーバーURL</b> を貼り付けます。',
+            '開いたサインイン画面（SIGMA の許可画面）で <b>SIGMA のユーザー名とパスワード</b>を入力して許可します。',
+          ],
+          note: 'Muse は Meta のクラウドから接続するため HTTPS の公開URLが必要です（本番環境で利用可）。チャットで「Create a Custom Connector for a new remote MCP server… URL: ' + mcpUrl + ' Auth: OAuth」と依頼しても追加できます。',
+        },
+        {
+          id: 'devin', label: 'Devin',
+          steps: [
+            '<b>Customize → MCPs</b> タブで <b>+ → New MCP</b> を選びます。',
+            'Transport は <b>HTTP</b>、Server URL に上の <b>MCP サーバーURL</b>、ヘッダに <code>Authorization: Bearer キー</code>（上のAPIキー欄で発行）を設定します。',
+            'Devin CLI の場合は下の JSON を <code>mcp_config.json</code> に書くか、<code>devin mcp add sigma ' + mcpUrl + '</code> 後にヘッダを設定します。',
+          ],
+          note: '組織全体で使う場合は管理者が org スコープで Add custom MCP を行います。',
+          config: devinConfig,
+        },
+      ];
+      function copyText(t) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(t);
+        }
+      }
 
       async function loadKeys() {
         try {
@@ -1040,6 +1155,7 @@
       return {
         keys, keyName, keyScopes, newKeyToken, pwCurrent, pwNew, pwMsg, user,
         exportUrl, createKey, revokeKey, copyToken, changePassword, logout,
+        mcpTab, mcpUrl, mcpServices, copyText,
         fmtDateTime: A.fmtDateTime,
       };
     },

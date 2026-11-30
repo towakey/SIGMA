@@ -668,6 +668,26 @@ textarea { resize: vertical; width: 100%; }
   max-width: none;
 }
 .key-token-box {
+
+/* ---- MCP 接続ガイド ---- */
+.mcp-url-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 10px 0 14px; }
+.mcp-url-row .key-token { flex: 1; min-width: 220px; }
+.mcp-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 10px; }
+.mcp-tab {
+  background: var(--bg-panel); border: 1px solid var(--border); color: var(--text-muted);
+  border-radius: 16px; padding: 4px 14px; cursor: pointer; font-size: 13px;
+}
+.mcp-tab:hover { color: var(--text); }
+.mcp-tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+.mcp-pane { padding: 4px 0 2px; }
+.mcp-steps { margin: 6px 0 10px; padding-left: 22px; font-size: 13.5px; line-height: 1.8; }
+.mcp-steps li { margin-bottom: 4px; }
+.mcp-steps code, .mcp-pane .info-msg code { font-size: 12px; word-break: break-all; }
+.copy-block { position: relative; margin-top: 8px; }
+.copy-block pre {
+  background: rgba(0,0,0,.3); border: 1px solid var(--border, #30363d); border-radius: 6px;
+  padding: 10px 12px; font-size: 12px; overflow-x: auto; margin: 0 0 6px; white-space: pre-wrap; word-break: break-all;
+}
   background: var(--bg-input);
   border: 1px solid #d29922;
   border-radius: var(--radius);

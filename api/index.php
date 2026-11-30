@@ -91,13 +91,18 @@ $requestPath = $resolvePath();
 if ($requestPath === '/mcp') {
     $mcpKey = Auth::checkApiKey();
     if ($mcpKey === null) {
-        Response::error('unauthorized', 'MCP には Bearer APIキーが必要です（設定画面で発行できます）', 401);
+        // RFC9728: MCP クライアントがここから OAuth を発見する
+        header('WWW-Authenticate: Bearer resource_metadata="' . OAuthController::resourceMetadataUrl() . '"');
+        Response::error('unauthorized', 'MCP には Bearer APIキーまたはOAuthトークンが必要です', 401);
     }
     McpServer::handle($mcpKey);
 }
 
+// ---- OAuth/メタデータは独自認証または公開のため汎用パイプラインから除外 ----
+$sigmaPublic = str_starts_with($requestPath, '/oauth/') || str_starts_with($requestPath, '/well-known/');
+
 // ---- 認証解決（/auth/login 以外で必須） ----
-if ($requestPath !== '/auth/login') {
+if ($requestPath !== '/auth/login' && !$sigmaPublic) {
     $apiKey = Auth::checkApiKey();
     $sessionUser = Auth::user();
 
@@ -172,5 +177,12 @@ $router->add('GET', '/ai/context', [MiscController::class, 'aiContext']);
 $router->add('GET', '/sync/changes', [MiscController::class, 'syncChanges']);
 $router->add('POST', '/sync/import', [MiscController::class, 'syncImport']);
 $router->add('GET', '/export/json', [MiscController::class, 'exportJson']);
+
+// ---- OAuth 2.0 (MCP クライアント向け) ----
+$router->add('GET', '/oauth/authorize', [OAuthController::class, 'authorize']);
+$router->add('POST', '/oauth/authorize', [OAuthController::class, 'authorize']);
+$router->add('POST', '/oauth/token', [OAuthController::class, 'token']);
+$router->add('POST', '/oauth/register', [OAuthController::class, 'register']);
+$router->add('GET', '/well-known/{which}', [OAuthController::class, 'metadata']);
 
 $router->run($requestPath);
